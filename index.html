@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王座边境 · 中世纪多方攻防</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="start" class="screen">
+  <div class="start-inner">
+    <p class="eyebrow">MEDIEVAL OPEN WORLD SIEGE</p>
+    <h1>王座边境</h1>
+    <p class="tagline">开放世界 · 三方争霸 · 攻城略地</p>
+
+    <div class="pick-block">
+      <h2>选择身份</h2>
+      <div class="modes" id="modes"></div>
+    </div>
+
+    <div class="pick-block">
+      <h2>选择阵营</h2>
+      <div class="factions" id="factions"></div>
+    </div>
+
+    <div class="pick-block" id="classBlock">
+      <h2>选择职业</h2>
+      <div class="classes" id="classes"></div>
+    </div>
+    <p class="ov-note hidden" id="ovNote">主宰者不持兵刃：你的力量是军令与神迹，俯瞰全局、调遣大军。</p>
+
+    <div class="join-row">
+      <input id="nameInput" maxlength="10" value="无名骑士" spellcheck="false" autocomplete="off">
+      <button id="joinBtn" class="primary">进入战场</button>
+    </div>
+
+    <p class="status" id="status">正在寻找战场服务器…</p>
+    <p class="footnote">运行 <code>node server.js</code> 可联机对战；直接打开本页则进入离线战场（三方 AI 军队自动交战）。</p>
+  </div>
+</div>
+
+<div id="hud" class="hud hidden">
+  <div class="top">
+    <div class="self hero-only">
+      <div class="self-name"><b id="hudName">骑士</b><em id="hudClass">剑士</em></div>
+      <div class="bar hp"><i id="hpFill"></i><span id="hpText">125 / 125</span></div>
+      <div class="bar dash"><i id="dashFill"></i><span>冲刺</span></div>
+    </div>
+
+    <div class="self ov-only ov-panel">
+      <div class="self-name"><b id="ovName">主宰者</b><em id="ovFactionTag">统御</em></div>
+      <div class="bar hp"><i id="ovHpFill"></i><span id="ovHpText">2200 / 2200</span></div>
+      <div class="ov-stats">
+        <span>麾下兵力 <b id="ovArmy">0</b></span>
+        <span>占据哨站 <b id="ovPosts">0</b></span>
+        <span>建筑 <b id="ovBuildings">0/4</b></span>
+      </div>
+    </div>
+
+    <div class="scores" id="scores"></div>
+
+    <div class="net">
+      <span id="netBadge" class="badge">离线</span>
+      <button id="helpBtn" class="icon" title="操作说明 (H)">?</button>
+    </div>
+  </div>
+
+  <div id="feed" class="feed"></div>
+
+  <div class="minimap">
+    <canvas id="minimap" width="220" height="158" title="点击跳转视角"></canvas>
+    <span id="zoneName">边境荒野</span>
+  </div>
+
+  <aside id="buildingPanel" class="building-panel hidden">
+    <header><b>战场建筑</b><span id="buildingCount">0 座</span></header>
+    <div id="buildingList" class="building-list"></div>
+    <div id="buildingDetail" class="building-detail">选择建筑查看耐久、射程和运作状态。</div>
+  </aside>
+
+  <div id="orderBar" class="cmd-bar order-bar ov-only">
+    <button class="ord" data-o="attack">进攻<kbd>Q</kbd></button>
+    <button class="ord" data-o="hold">驻守<kbd>E</kbd></button>
+    <button class="ord" data-o="retreat">回城<kbd>R</kbd></button>
+  </div>
+
+  <div id="powerBar" class="cmd-bar power-bar ov-only">
+    <button class="pw" data-p="warcry">
+      <span class="pglyph">吼</span>
+      <span class="ptext"><b>战吼</b><em>鼓舞附近将士</em></span>
+      <kbd>1</kbd><i class="mask"></i><span class="cdtext"></span>
+    </button>
+    <button class="pw" data-p="strike">
+      <span class="pglyph">石</span>
+      <span class="ptext"><b>投石齐射</b><em>轰炸指定区域</em></span>
+      <kbd>2</kbd><i class="mask"></i><span class="cdtext"></span>
+    </button>
+    <button class="pw" data-p="reinforce">
+      <span class="pglyph">援</span>
+      <span class="ptext"><b>援军</b><em>城堡召来三名士兵</em></span>
+      <kbd>3</kbd><i class="mask"></i><span class="cdtext"></span>
+    </button>
+    <button class="pw" data-p="repair">
+      <span class="pglyph">缮</span>
+      <span class="ptext"><b>修城</b><em>修复本方城堡</em></span>
+      <kbd>4</kbd><i class="mask"></i><span class="cdtext"></span>
+    </button>
+    <button class="pw" data-p="build">
+      <span class="pglyph">筑</span>
+      <span class="ptext"><b>建造建筑</b><em>箭塔 / 堡垒 / 兵营</em></span>
+      <kbd>5</kbd><i class="mask"></i><span class="cdtext"></span>
+    </button>
+  </div>
+
+  <div id="buildPalette" class="build-palette ov-only hidden">
+    <button type="button" data-building="tower" class="sel"><b>箭塔</b><em>700 耐久 · 射程 420</em></button>
+    <button type="button" data-building="bastion"><b>堡垒</b><em>1100 耐久 · 阻挡据点</em></button>
+    <button type="button" data-building="camp"><b>兵营</b><em>650 耐久 · 周期召兵</em></button>
+  </div>
+
+  <div id="armHint" class="arm-hint ov-only hidden"></div>
+
+  <div id="hint" class="hint">WASD 移动 · 鼠标瞄准 · 左键攻击 · 空格冲刺 · Enter 聊天 · H 帮助</div>
+
+  <div id="chatWrap" class="chat hidden">
+    <span>全体</span><input id="chatInput" maxlength="90" placeholder="按 Enter 发送，Esc 取消" autocomplete="off">
+  </div>
+
+  <div id="death" class="death hero-only hidden">
+    <h2>你已阵亡</h2>
+    <p id="deathText">6 秒后于本方城堡复活</p>
+  </div>
+</div>
+
+<div id="help" class="modal hidden">
+  <div class="modal-card">
+    <h2>战场手册</h2>
+    <ul>
+      <li><b>移动</b>　WASD / 方向键</li>
+      <li><b>攻击</b>　鼠标左键，朝准星方向攻击</li>
+      <li><b>冲刺</b>　空格，朝移动方向短距离突进</li>
+      <li><b>聊天</b>　Enter 打开输入框</li>
+      <li><b>提示</b>　站在哨站旗帜范围内即可占领</li>
+    </ul>
+    <h3>主宰者</h3>
+    <ul>
+      <li><b>视角</b>　WASD 平移，滚轮缩放，拖动或点击小地图跳转</li>
+      <li><b>军令</b>　Q 进攻 / E 驻守（点击落点），R 全军回城</li>
+      <li><b>神迹</b>　1 战吼 · 2 投石齐射 · 3 援军 · 4 修城 · 5 建造建筑</li>
+      <li><b>取消</b>　右键或 Esc 取消待施放指令</li>
+    </ul>
+    <p class="goal">目标：夺取六座哨站，攻破敌方城堡，同时守住本方城堡。击杀 +1 分，占领哨站 +3 分，攻陷城堡 +8 分。</p>
+    <button id="helpClose" class="primary">继续战斗</button>
+  </div>
+</div>
+
+/* ================= 建筑信息面板 CSS ================= */
+.build-info{
+  position:absolute; left:50%; bottom:124px; transform:translateX(-50%);
+  padding:8px 12px; background:rgba(14,11,8,.94); border:1px solid rgba(212,175,99,.32); border-radius:10px;
+  pointer-events:auto; z-index:3; min-width:180px; font-size:11px;
+}
+.build-info .info-title{
+  font-size:12px; font-weight:600; color:#f0e2c0; margin-bottom:4px; display:flex; justify-content:space-between;
+}
+.build-info .info-title span{
+  color:#8f8066; font-weight:400;
+}
+.build-info .info-desc{
+  color:#cbb989; margin:4px 0;
+}
+.build-info .info-range{
+  display:flex; justify-content:space-between; margin:4px 0; color:#a2947a;
+}
+.build-info .info-hp{
+  display:flex; justify-content:space-between; margin:4px 0; color:#a2947a;
+}
+.build-info .info-hp-bar{
+  width:100%; height:6px; background:rgba(255,255,255,.07); border-radius:3px; overflow:hidden; margin-top:2px;
+}
+.build-info .info-hp-fill{
+  height:100%; width:0%; background:#e8dcc0; transition:width .15s; border-radius:3px;
+}
+@media (max-width:760px){
+  .build-info{
+    bottom:108px;
+    min-width:140px;
+    font-size:10px;
+  }
+}
+
+<script src="shared.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

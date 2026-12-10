@@ -1,0 +1,13 @@
+{
+  "name": "medieval-siege",
+  "version": "1.0.0",
+  "private": true,
+  "description": "王座边境 · 中世纪开放世界多方攻防（Canvas 2D + 零依赖 WebSocket）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:hero": "SERVER_MODE=hero PORT=8080 node server.js",
+    "start:overlord": "SERVER_MODE=overlord PORT=8081 node server.js",
+    "start:both": "SERVER_MODE=both PORT=8080 node server.js"
+  }
+}

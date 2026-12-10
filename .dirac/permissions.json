@@ -1,0 +1,62 @@
+{
+  "rules": [
+    {
+      "tool": "execute_command",
+      "pattern": "cd /home/ahacode20/medieval-siege && cat README.md",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "cd /home/ahacode20/medieval-siege && node -e \"\nconst fs=require('fs');\nlet s=fs.readFileSync('shared.js','utf8');\ns=s.replace('const WORLD = { w: 3200, h: 2300 };','const WORLD = { w: 4800, h: 3400 };');\ns=s.replace(\"motto: '铁血荣光', castle: { x: 520, y: 480 }\", \"motto: '铁血荣光', castle: { x: 400, y: 680 }\");\ns=s.replace(\"motto: '长风破浪', castle: { x: 2680, y: 480 }\", \"motto: '长风破浪', castle: { x: 4400, y: 680 }\");\ns=s.replace(\"motto: '沃野千里', castle: { x: 1600, y: 1840 }\", \"motto: '沃野千里', castle: { x: 2400, y: 2720 }\");\nconst oldOut=\"const OUTPOSTS = [\\n    { x: 1600, y: 780, name: '北原哨站' },\\n    { x: 760, y: 1330, name: '西林哨站' },\\n    { x: 2440, y: 1330, name: '东岗哨站' },\\n    { x: 1180, y: 1040, name: '磨坊哨站' },\\n    { x: 2020, y: 1040, name: '石桥哨站' },\\n    { x: 1600, y: 1420, name: '南野哨站' }\\n  ];\";\nconst newOut=\"const OUTPOSTS = [\\n    { x: 2400, y: 1080, name: '中央哨站' },\\n    { x: 1000, y: 1700, name: '西林哨站' },\\n    { x: 3800, y: 1700, name: '东岗哨站' },\\n    { x: 1600, y: 1300, name: '磨坊哨站' },\\n    { x: 3200, y: 1300, name: '石桥哨站' },\\n    { x: 2400, y: 2100, name: '南野哨站' },\\n    { x: 800, y: 1000, name: '远古哨站' },\\n    { x: 4000, y: 1000, name: '先锋哨站' },\\n    { x: 1400, y: 2000, name: '荒原哨站' },\\n    { x: 3400, y: 2000, name: '边境哨站' },\\n    { x: 2400, y: 600, name: '北境哨站' }\\n  ];\";\nif(!s.includes(oldOut)){console.error('OUTPOSTS block not found');process.exit(1);}\ns=s.replace(oldOut,newOut);\nfs.writeFileSync('shared.js',s);\nconsole.log('shared.js updated');\n\"",
+      "action": "allow"
+    },
+    {
+      "tool": "Permission Request",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "bash /home/ahacode20/medieval-siege/update_config.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "node /home/ahacode20/medieval-siege/update_config.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "sed -n '36,50p' /home/ahacode20/medieval-siege/shared.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "rm /home/ahacode20/medieval-siege/update_config.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "node -e \"\nconst fs=require('fs');\nlet s=fs.readFileSync('shared.js','utf8');\ns=s.replace(\\\"motto: '铁血荣光', castle: { x: 520, y: 480 },\\\" , \\\"motto: '铁血荣光', castle: { x: 400, y: 680 }\\\");\\ns=s.replace(\\\"motto: '长风破浪', castle: { x: 2680, y: 480 },\\\" , \\\"motto: '长风破浪', castle: { x: 4400, y: 680 }\\\");\\ns=s.replace(\\\"motto: '沃野千里', castle: { x: 1600, y: 1840 },\\\" , \\\"motto: '沃野千里', castle: { x: 2400, y: 2720 }\\\");\\nfs.writeFileSync('shared.js',s);\\nconsole.log('Done');\n\"",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "node /home/ahacode20/medieval-siege/update_castles.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "rm /home/ahacode20/medieval-siege/update_castles.js",
+      "action": "allow"
+    },
+    {
+      "tool": "execute_command",
+      "pattern": "node /home/ahacode20/medieval-siege/update_html.js",
+      "action": "allow"
+    },
+    {
+      "tool": "API Request Failed",
+      "action": "allow"
+    }
+  ]
+}
